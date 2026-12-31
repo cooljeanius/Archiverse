@@ -1,10 +1,9 @@
 const path = require('path');
 const webpack = require('webpack');
-const merge = require('webpack-merge');
+const { merge } = require('webpack-merge');
 const MiniCssExtractPlugin = require('mini-css-extract-plugin');
 const ForkTsCheckerWebpackPlugin = require('fork-ts-checker-webpack-plugin');
 const CaseSensitivePathsPlugin = require('case-sensitive-paths-webpack-plugin');
-const WatchMissingNodeModulesPlugin = require('react-dev-utils/WatchMissingNodeModulesPlugin');
 const CssNanoPlugin = require("cssnano");
 const TerserWebpackPlugin = require("terser-webpack-plugin");
 const OptimizeCSSAssetsPlugin = require("optimize-css-assets-webpack-plugin");
@@ -24,6 +23,7 @@ module.exports = (env) => {
             optimization: {
                 minimize: !isDevBuild,
                 usedExports: isDevBuild,
+                moduleIds: isDevBuild ? 'named' : 'deterministic',
                 minimizer: !isDevBuild ? [
                     // Production.
                     new TerserWebpackPlugin({
@@ -90,21 +90,14 @@ module.exports = (env) => {
                 // solution that requires the user to opt into importing specific locales.
                 // https://github.com/jmblog/how-to-optimize-momentjs-with-webpack
                 // You can remove this if you don't use Moment.js:
-                new webpack.IgnorePlugin(/^\.\/locale$/, /moment$/)
+                new webpack.IgnorePlugin({ resourceRegExp: /^\.\/locale$/, contextRegExp: /moment$/ })
             ].concat(isDevBuild ? [
                 // Development.
 
-                // Add module names to factory functions so they appear in browser profiler.
-                new webpack.NamedModulesPlugin(),
                 // Watcher doesn't work well if you mistype casing in a path so we use
                 // a plugin that prints an error when you attempt to do this.
                 // See https://github.com/facebookincubator/create-react-app/issues/240
-                new CaseSensitivePathsPlugin(),
-                // If you require a missing module and then `npm install` it, you still have
-                // to restart the development server for Webpack to discover it. This plugin
-                // makes the discovery automatic so you don't have to restart.
-                // See https://github.com/facebookincubator/create-react-app/issues/186
-                new WatchMissingNodeModulesPlugin(path.resolve(__dirname, '..', 'node_modules'))
+                new CaseSensitivePathsPlugin()
             ] : [
                 // Production.
             ])
@@ -152,19 +145,28 @@ module.exports = (env) => {
                       }
                     ]
                   },
-                { test: /\.css$/, use: isDevBuild ? ['style-loader', 'css-loader'] : [MiniCssExtractPlugin.loader, 'css-loader'] },
+                {
+                    test: /\.css$/,
+                    use: [
+                        isDevBuild ? 'style-loader' : MiniCssExtractPlugin.loader,
+                        { loader: 'css-loader', options: { url: { filter: url => !url.startsWith('/') } } }
+                    ]
+                },
                 { test: /\.(scss|sass)$/, use: isDevBuild ? ['style-loader', 'css-loader', 'sass-loader'] : [MiniCssExtractPlugin.loader, 'css-loader', 'sass-loader'] }
             ]
         },
         output: { path: path.join(__dirname, clientBundleOutputDir) },
         // Some libraries import Node modules but don't use them in the browser.
         // Tell Webpack to provide empty mocks for them so importing them works.
-        node: {
-            dgram: 'empty',
-            fs: 'empty',
-            net: 'empty',
-            tls: 'empty',
-            child_process: 'empty',
+        resolve: {
+            fallback: {
+                dgram: false,
+                fs: false,
+                net: false,
+                tls: false,
+                child_process: false,
+                domain: require.resolve('domain-browser'),
+            }
         },
         plugins: [
             new webpack.DllReferencePlugin({

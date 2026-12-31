@@ -1,6 +1,6 @@
 const path = require('path');
 const webpack = require('webpack');
-const merge = require('webpack-merge');
+const { merge } = require('webpack-merge');
 const MiniCssExtractPlugin = require('mini-css-extract-plugin');
 const CssNanoPlugin = require("cssnano");
 const TerserWebpackPlugin = require("terser-webpack-plugin");
@@ -18,6 +18,7 @@ module.exports = (env) => {
         optimization: {
             minimize: !isDevBuild,
             usedExports: isDevBuild,
+            moduleIds: isDevBuild ? 'named' : 'deterministic',
             minimizer: !isDevBuild ? [
                 // Production.
                 new TerserWebpackPlugin({
@@ -70,10 +71,7 @@ module.exports = (env) => {
             new webpack.DefinePlugin({
                 'process.env.NODE_ENV': isDevBuild ? '"development"' : '"production"'
             })
-        ].concat(isDevBuild ? [
-            // Add module names to factory functions so they appear in browser profiler.
-            new webpack.NamedModulesPlugin()
-            ] : []),
+        ],
         devtool: isDevBuild ? 'eval-source-map' : false,
         // If you have trouble with the vendor bundle in production mode 
         // you need to uncomment the line below and comment the line above.
@@ -85,6 +83,7 @@ module.exports = (env) => {
     const clientBundleOutputDir = path.join(__dirname, 'wwwroot', 'dist');
     const clientBundleConfig = merge(sharedConfig, {
         output: { path: clientBundleOutputDir },
+        resolve: { fallback: { domain: require.resolve('domain-browser') } },
         module: {
             rules: [
                 { test: /\.css(\?|$)/, use: [MiniCssExtractPlugin.loader, 'css-loader'] }
