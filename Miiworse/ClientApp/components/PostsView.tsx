@@ -5,7 +5,6 @@ import Waypoint from 'react-waypoint';
 import * as moment from 'moment';
 import Img from 'react-image';
 import { Button } from 'reactstrap';
-import sizeMe from 'react-sizeme';
 import { RouteComponentProps } from 'react-router';
 import StackGrid from 'react-stack-grid';
 import { AppState, PagedResults, Post, PostSearch, PostsViewState } from '../appState';

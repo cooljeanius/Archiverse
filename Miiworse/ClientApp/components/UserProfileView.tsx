@@ -2,16 +2,15 @@
 import { observable } from 'mobx';
 import { observer, inject } from 'mobx-react';
 import Img from 'react-image';
-import sizeMe from 'react-sizeme';
+import { SizeProps, withSize } from './withSize';
 import { AppState, User, UserSearch, UserStats, UserViewState } from '../appState';
 import { PostsView } from './PostsView';
 import actions from '../actions';
 import * as he from 'he';
 import { Link } from 'react-router-dom';
 
-interface Props {
+interface Props extends SizeProps {
     appState: AppState;
-    size: any;
     match: any;
     user?: User;
 }
@@ -270,7 +269,7 @@ class UserProfileView extends React.Component<Props, {}> {
 
     renderUserView() {
         let stats = this.viewState.userStats == null ? this.loadingUserMetadata() : this.renderUserPostMetadata();
-        return <div>
+        return <div ref={this.props.sizeRef}>
             <div className="row">
                 <div className="col-md-4">
                     {this.viewState.user == null ? this.loading() : this.renderUser()}
@@ -286,7 +285,7 @@ class UserProfileView extends React.Component<Props, {}> {
     }
 
     renderUserNotFoundView() {
-        return <div>
+        return <div ref={this.props.sizeRef}>
             <div style={{ padding: "2px", marginBottom: "5px" }} className="post post-content">
                 <h3 style={{ fontWeight: "bold", marginTop: "10px" }} className="text-center">User Not Found 😪</h3>
             </div>
@@ -298,4 +297,4 @@ class UserProfileView extends React.Component<Props, {}> {
     }
 }
 
-export default sizeMe({ monitorHeight: true })(UserProfileView);
+export default withSize(UserProfileView);

@@ -13,12 +13,11 @@ import { Link } from 'react-router-dom';
 import Img from 'react-image';
 import StackGrid from 'react-stack-grid';
 import { UsersSearchModal } from './modal/UsersSearchModal';
-import sizeMe from 'react-sizeme';
+import { SizeProps, withSize } from './withSize';
 import { UsersView } from './UsersView';
 
-interface Props {
+interface Props extends SizeProps {
     appState: AppState;
-    size: any;
     match: any;
 }
 
@@ -99,7 +98,7 @@ class UsersSearchView extends React.Component<Props, {}> {
 
     public render() {
         const { width } = this.props.size;
-        return <div>
+        return <div ref={this.props.sizeRef}>
             <UsersSearchModal usersView={this.refs.usersView} ref="usersSearchModal" />
             <div style={{ marginBottom: "5px" }}>
                 <Button
@@ -118,4 +117,4 @@ class UsersSearchView extends React.Component<Props, {}> {
     }
 }
 
-export default sizeMe({ monitorHeight: true })(UsersSearchView);
+export default withSize(UsersSearchView);
