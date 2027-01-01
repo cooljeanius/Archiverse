@@ -2,15 +2,14 @@
 import { observable } from 'mobx';
 import { observer, inject } from 'mobx-react';
 import Img from 'react-image';
-import sizeMe from 'react-sizeme';
+import { SizeProps, withSize } from './withSize';
 import { AppState, CommunityGame, GameSearch, PostSearch, GameViewState } from '../appState';
 import { PostsView } from './PostsView';
 import actions from '../actions';
 import { Link } from 'react-router-dom';
 
-interface Props {
+interface Props extends SizeProps {
     appState: AppState;
-    size: any;
     match: any;
     game?: CommunityGame;
 }
@@ -209,7 +208,7 @@ class GameProfileView extends React.Component<Props, {}> {
     renderGameView() {
         let stats = this.viewState.gameStats == null ? this.loadingGameMetadata() : this.renderGamePostMetadata();
 
-        return <div>
+        return <div ref={this.props.sizeRef}>
             <div className="row">
                 <div className="col-md-4">
                     {this.viewState.game == null ? this.loading() : this.renderContent()}
@@ -226,7 +225,7 @@ class GameProfileView extends React.Component<Props, {}> {
     }
 
     renderGameNotFoundView() {
-        return <div>
+        return <div ref={this.props.sizeRef}>
             <div style={{ padding: "2px", marginBottom: "5px" }} className="post post-content">
                 <h3 style={{ fontWeight: "bold", marginTop: "10px" }} className="text-center">Game ID Not Found 😪</h3>
             </div>
@@ -238,4 +237,4 @@ class GameProfileView extends React.Component<Props, {}> {
     }
 }
 
-export default sizeMe({ monitorHeight: true })(GameProfileView);
+export default withSize(GameProfileView);

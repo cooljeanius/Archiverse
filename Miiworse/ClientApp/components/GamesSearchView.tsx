@@ -3,16 +3,15 @@ import { observable } from 'mobx';
 import { observer, inject } from 'mobx-react';
 import { PostsSearchModal } from './modal/PostsSearchModal';
 import { Button } from 'reactstrap';
-import sizeMe from 'react-sizeme';
+import { SizeProps, withSize } from './withSize';
 import { AppState, PagedResults, Post, PostSearch, SortPosts, GameSearch, SortTitle } from '../appState';
 import { PostsView } from './PostsView';
 import * as query from 'query-string';
 import { GamesView } from './GamesView';
 import { GamesSearchModal } from './modal/GamesSearchModal';
 
-interface Props {
+interface Props extends SizeProps {
     appState: AppState;
-    size: any;
     match: any;
 }
 
@@ -112,7 +111,7 @@ class GamesSearchView extends React.Component<Props, {}> {
 
     public render() {
         const { width } = this.props.size;
-        return <div>
+        return <div ref={this.props.sizeRef}>
             <GamesSearchModal gamesView={this.refs.gamesView} ref="gamesSearchModal" />
             <div style={{ marginBottom: "5px" }}>
                 <Button
@@ -131,4 +130,4 @@ class GamesSearchView extends React.Component<Props, {}> {
     }
 }
 
-export default sizeMe({ monitorHeight: true })(GamesSearchView);
+export default withSize(GamesSearchView);
