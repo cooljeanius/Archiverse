@@ -2,9 +2,8 @@ const path = require('path');
 const webpack = require('webpack');
 const { merge } = require('webpack-merge');
 const MiniCssExtractPlugin = require('mini-css-extract-plugin');
-const CssNanoPlugin = require("cssnano");
 const TerserWebpackPlugin = require("terser-webpack-plugin");
-const OptimizeCSSAssetsPlugin = require("optimize-css-assets-webpack-plugin");
+const CssMinimizerPlugin = require("css-minimizer-webpack-plugin");
 
 module.exports = (env) => {
     const isDevBuild = !(env && env.prod);
@@ -28,9 +27,8 @@ module.exports = (env) => {
                         },
                     },
                 }),
-                new OptimizeCSSAssetsPlugin({
-                    cssProcessor: CssNanoPlugin,
-                    cssProcessorPluginOptions: {
+                new CssMinimizerPlugin({
+                    minimizerOptions: {
                         preset: ["default", { discardComments: { removeAll: true } }]
                     }
                 })
